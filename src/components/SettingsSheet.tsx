@@ -3,6 +3,8 @@ import {useApp} from '../lib/app';
 import {COUNTRIES, type Country, type Lang} from '../lib/countries';
 import {CURRENCIES, fetchRates, formatRate, parseRate} from '../lib/currency';
 import {GroupReset} from './GroupReset';
+import {ChangeCurrency} from './ChangeCurrency';
+import type {AppState} from '../lib/urlState';
 import type {RecentGroup} from '../lib/recent';
 import {Sheet} from './Sheet';
 
@@ -16,10 +18,13 @@ type Props = {
 	onBase: (code: string) => void;
 	onRates: (r: Record<string, number>) => void;
 	onClose: () => void;
+	state: AppState;
+	onRebase: (code: string, rate: number) => void;
 	reset: {hasGroup: boolean; hasExpenses: boolean; recent: RecentGroup[]; onNewRound: () => void; onNewGroup: () => void; onOpen: (hash: string) => void};
 };
 
-export function SettingsSheet({base, rates, usedCurrencies, canChangeBase, onCountry, onLang, onBase, onRates, onClose, reset}: Props) {
+export function SettingsSheet({base, rates, usedCurrencies, canChangeBase, onCountry, onLang, onBase, onRates, onClose, state, onRebase, reset}: Props) {
+	const [pendingBase, setPendingBase] = useState<string | null>(null);
 	const {t, lang, country} = useApp();
 	const [msg, setMsg] = useState('');
 	const listed = [...new Set([...usedCurrencies, ...Object.keys(rates)])].filter((c) => c !== base);
@@ -49,13 +54,35 @@ export function SettingsSheet({base, rates, usedCurrencies, canChangeBase, onCou
 
 				<label className="field">
 					<span className="label">{t('baseCurrency')}</span>
-					<select aria-label={t('baseCurrency')} className="mono" value={base} disabled={!canChangeBase} onChange={(e) => onBase(e.target.value)}>
+					<select
+						aria-label={t('baseCurrency')}
+						className="mono"
+						value={pendingBase ?? base}
+						onChange={(e) => {
+							const code = e.target.value;
+							if (code === base) setPendingBase(null);
+							else if (canChangeBase) onBase(code);
+							else setPendingBase(code);
+						}}
+					>
 						{[...new Set([base, ...CURRENCIES])].map((c) => (
 							<option key={c}>{c}</option>
 						))}
 					</select>
 					<span className="small muted">{t('baseHint')}</span>
 				</label>
+				{pendingBase && (
+					<ChangeCurrency
+						key={pendingBase}
+						state={state}
+						to={pendingBase}
+						onCancel={() => setPendingBase(null)}
+						onConfirm={(rate) => {
+							onRebase(pendingBase, rate);
+							setPendingBase(null);
+						}}
+					/>
+				)}
 
 				{listed.length > 0 && (
 					<>

@@ -14,6 +14,7 @@ import {SettingsSheet} from './components/SettingsSheet';
 import {ShareSheet} from './components/ShareSheet';
 import {UpdateBanner} from './components/UpdateBanner';
 import {addRecent, loadRecent, saveRecent, type RecentGroup} from './lib/recent';
+import {rebaseState} from './lib/rebase';
 
 let nextId = 0;
 const newId = (prefix = 'e') => `${prefix}${Date.now().toString(36)}${(nextId++).toString(36)}`;
@@ -31,7 +32,7 @@ export default function App() {
 	const [sheet, setSheet] = useState<SheetState>(null);
 	const writing = useRef(false);
 	const [recent, setRecent] = useState<RecentGroup[]>(loadRecent);
-	const [undo, setUndo] = useState<{prev: AppState; message: 'roundStarted' | 'groupCleared'} | null>(null);
+	const [undo, setUndo] = useState<{prev: AppState; text: string} | null>(null);
 
 	// Load the group from the link on first visit and whenever the hash changes by hand.
 	useEffect(() => {
@@ -131,7 +132,7 @@ export default function App() {
 		setState(kind === 'round' ? {...prev, expenses: [], payments: []} : emptyState(country.currency));
 		setTab('activity');
 		setSheet(null);
-		setUndo({prev, message: kind === 'round' ? 'roundStarted' : 'groupCleared'});
+		setUndo({prev, text: t(kind === 'round' ? 'roundStarted' : 'groupCleared')});
 	};
 
 	const openRecent = async (hash: string) => {
@@ -265,8 +266,8 @@ export default function App() {
 
 				{undo && (
 					<UndoToast
-						key={undo.message + undo.prev.expenses.length}
-						text={t(undo.message)}
+						key={undo.text + undo.prev.expenses.length + undo.prev.base}
+						text={undo.text}
 						action={t('undo')}
 						onUndo={() => {
 							setState(undo.prev);
@@ -319,6 +320,13 @@ export default function App() {
 						onBase={(code) => setState((s) => ({...s, base: code}))}
 						onRates={(r) => setState((s) => ({...s, rates: r}))}
 						onClose={closeSheet}
+						state={state}
+						onRebase={(code, rate) => {
+							const prev = state;
+							setState(rebaseState(prev, code, rate));
+							setSheet(null);
+							setUndo({prev, text: t('currencyChanged', {cur: code})});
+						}}
 						reset={{
 							hasGroup: state.people.length > 0 || state.expenses.length > 0,
 							hasExpenses: state.expenses.length > 0 || state.payments.length > 0,

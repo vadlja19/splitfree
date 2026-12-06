@@ -7,7 +7,7 @@ Split trip and flatmate expenses for free. No daily limits, no accounts, no back
 ## Features
 - **Country picker** on first launch: sets language (English / Hrvatski), default currency and number format
 - **Uneven splits**: equal, by shares (2:1:1), by percentage, or exact amounts
-- **Multiple currencies**: pay in HUF, settle in EUR. Type a rate or fetch today's ECB rate
+- **Multiple currencies**: pay in HUF, settle in EUR. Type a rate or fetch today's ECB rate. The group currency can be **changed any time**: expenses keep their original amounts, recorded payments are converted once, with a preview and undo
 - **Receipt scanning**: snap a receipt and the total and shop name fill themselves in. Runs on the phone (Tesseract.js); the photo is never uploaded
 - **Settle up** in the fewest payments (e.g. 10 IOUs → 3 payments), **mark as paid**, and **Pay buttons** that open PayPal (amount pre-filled) or Revolut
 - **Edit** any expense, **copy a summary** for WhatsApp, **share by link or QR code**
@@ -20,10 +20,11 @@ No VAT/tax maths, on purpose: receipt totals already include tax (EU law require
 - **Integer money everywhere.** Amounts are stored in minor units (cents, whole forints, yen), and the decimals per currency come from the platform's ISO 4217 data. `parseAmount` understands both `1.234,56` and `1,234.56`.
 - **Largest-remainder allocation** (`allocate` in `src/lib/money.ts`): every split type goes through one function that floors each share and hands leftover units to the biggest remainders, so splits always add up to the exact total. It uses BigInt internally.
 - **Exact currency conversion** (`toBase` in `src/lib/currency.ts`): rates are stored as scaled integers and converted with BigInt and half-up rounding. A foreign expense is converted once, then split, so the parts still add up exactly.
+- **Changing currency** (`rebaseState` in `src/lib/rebase.ts`): re-expresses every rate against the new base with BigInt and converts payments once; tests check balances still sum to zero and match the old ones at the rate.
 - **Greedy settle-up** (`src/lib/settle.ts`): the biggest debtor pays the biggest creditor until everyone is even. It takes at most *people − 1* transfers.
 - **URL state** (`src/lib/urlState.ts`), versioned (v1 to v3) so old links still open: JSON packed into short arrays, compressed with the browser's built-in `CompressionStream('deflate-raw')`, base64url-encoded. Decoding validates every index, amount, currency and split, and sanitises payment usernames, so a tampered link is rejected instead of crashing.
 - **Receipt parsing** (`src/lib/receipt.ts`): picks the largest amount on a "total" line in several languages (TOTAL, UKUPNO, SUMME…) and ignores subtotal, VAT, tip and change lines.
-- **Tests:** 58 unit tests (Vitest) and 15 end-to-end tests (Playwright) on a phone-sized browser, including scanning a real receipt photo. CI runs both on every push.
+- **Tests:** 65 unit tests (Vitest) and 16 end-to-end tests (Playwright) on a phone-sized browser, including scanning a real receipt photo. CI runs both on every push.
 
 ## Run
 ```bash
@@ -43,4 +44,3 @@ Every build publishes `/version.json` with its version (the Git commit) and thos
 
 ## Limits
 - A link is a snapshot, not live sync: after changes, share the new link.
-- The group currency can only be changed before the first expense.

@@ -203,3 +203,25 @@ test.describe('starting over', () => {
 		await expect(page.getByTestId('total')).toHaveText('€718.30');
 	});
 });
+
+test.describe('changing the group currency', () => {
+	test.use({locale: 'en-IE'});
+
+	test('switches EUR to USD with a preview, then undo', async ({page}) => {
+		await chooseCountry(page, 'Ireland');
+		await page.getByText('Or try an example trip').click();
+		await page.getByRole('button', {name: 'Settings'}).click();
+		await page.getByLabel('Group currency').selectOption('USD');
+		const box = page.getByRole('alertdialog', {name: 'Change currency'});
+		await expect(box.getByRole('button', {name: 'Switch to USD'})).toBeDisabled();
+		await box.getByLabel('Rate USD per EUR').fill('1.08');
+		await expect(box.getByRole('list', {name: 'Preview'})).toContainText('Ana');
+		await expect(box.getByRole('list', {name: 'Preview'})).toContainText('→ +US$');
+		await box.getByRole('button', {name: 'Switch to USD'}).click();
+
+		await expect(page.getByTestId('total')).toHaveText(/^US\$775\.7\d$/);
+		await expect(page.locator('.activity')).toContainText('€320.00');
+		await page.getByTestId('undo-toast').getByRole('button', {name: 'Undo'}).click();
+		await expect(page.getByTestId('total')).toHaveText('€718.30');
+	});
+});

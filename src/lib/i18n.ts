@@ -77,7 +77,7 @@ const en = {
 	country: 'Country',
 	language: 'Language',
 	baseCurrency: 'Group currency',
-	baseHint: 'Balances and payments are shown in this currency.',
+	baseHint: 'Balances and payments are shown in this currency. You can change it any time.',
 	rates: 'Exchange rates',
 	rateLabel: '1 {base} =',
 	fetchRates: 'Get today’s rates',
@@ -122,6 +122,10 @@ const en = {
 	recentGroups: 'Recent groups',
 	recentHint: 'Saved on this device only.',
 	peopleExpenses: '{p} people · {e} expenses',
+	changeCurrency: 'Change currency',
+	changeCurrencyHint: 'Expenses keep their original amounts. Balances and payments switch to the new currency at this rate.',
+	switchTo: 'Switch to {cur}',
+	currencyChanged: 'Group currency is now {cur}',
 };
 
 export type Strings = typeof en;
@@ -204,7 +208,7 @@ const hr: Strings = {
 	country: 'Zemlja',
 	language: 'Jezik',
 	baseCurrency: 'Valuta grupe',
-	baseHint: 'Stanja i uplate prikazuju se u ovoj valuti.',
+	baseHint: 'Stanja i uplate prikazuju se u ovoj valuti. Možete je promijeniti bilo kada.',
 	rates: 'Tečajevi',
 	rateLabel: '1 {base} =',
 	fetchRates: 'Dohvati današnje tečajeve',
@@ -249,6 +253,10 @@ const hr: Strings = {
 	recentGroups: 'Nedavne grupe',
 	recentHint: 'Spremljeno samo na ovom uređaju.',
 	peopleExpenses: '{p} osoba · {e} troškova',
+	changeCurrency: 'Promjena valute',
+	changeCurrencyHint: 'Troškovi zadržavaju izvorne iznose. Stanja i uplate prelaze u novu valutu po ovom tečaju.',
+	switchTo: 'Prebaci na {cur}',
+	currencyChanged: 'Valuta grupe je sada {cur}',
 };
 
 export const STRINGS: Record<Lang, Strings> = {en, hr};

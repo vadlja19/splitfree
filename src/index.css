@@ -996,3 +996,24 @@ li.item {
 	font-weight: 800;
 	padding: 0;
 }
+
+/* ---------- change currency ---------- */
+.confirm-box.neutral {
+	background: var(--bg);
+	border-color: color-mix(in srgb, var(--emerald) 40%, var(--border));
+}
+.preview {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	background: var(--surface);
+	font-size: 14px;
+}
+.preview li {
+	display: grid;
+	grid-template-columns: 1fr auto auto;
+	gap: 10px;
+	align-items: baseline;
+}
