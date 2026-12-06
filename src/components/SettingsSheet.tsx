@@ -2,6 +2,8 @@ import {useState} from 'react';
 import {useApp} from '../lib/app';
 import {COUNTRIES, type Country, type Lang} from '../lib/countries';
 import {CURRENCIES, fetchRates, formatRate, parseRate} from '../lib/currency';
+import {GroupReset} from './GroupReset';
+import type {RecentGroup} from '../lib/recent';
 import {Sheet} from './Sheet';
 
 type Props = {
@@ -14,9 +16,10 @@ type Props = {
 	onBase: (code: string) => void;
 	onRates: (r: Record<string, number>) => void;
 	onClose: () => void;
+	reset: {hasGroup: boolean; hasExpenses: boolean; recent: RecentGroup[]; onNewRound: () => void; onNewGroup: () => void; onOpen: (hash: string) => void};
 };
 
-export function SettingsSheet({base, rates, usedCurrencies, canChangeBase, onCountry, onLang, onBase, onRates, onClose}: Props) {
+export function SettingsSheet({base, rates, usedCurrencies, canChangeBase, onCountry, onLang, onBase, onRates, onClose, reset}: Props) {
 	const {t, lang, country} = useApp();
 	const [msg, setMsg] = useState('');
 	const listed = [...new Set([...usedCurrencies, ...Object.keys(rates)])].filter((c) => c !== base);
@@ -93,6 +96,7 @@ export function SettingsSheet({base, rates, usedCurrencies, canChangeBase, onCou
 					</>
 				)}
 				<p className="small muted">{t('noTax')}</p>
+				<GroupReset {...reset} />
 			</div>
 		</Sheet>
 	);

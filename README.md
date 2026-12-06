@@ -11,6 +11,7 @@ Split trip and flatmate expenses for free. No daily limits, no accounts, no back
 - **Receipt scanning**: snap a receipt and the total and shop name fill themselves in. Runs on the phone (Tesseract.js); the photo is never uploaded
 - **Settle up** in the fewest payments (e.g. 10 IOUs → 3 payments), **mark as paid**, and **Pay buttons** that open PayPal (amount pre-filled) or Revolut
 - **Edit** any expense, **copy a summary** for WhatsApp, **share by link or QR code**
+- **Start over** safely: a new round (clear expenses, keep people) or a new group, with Undo. Previous groups stay under **Recent groups** on the device
 - Works **offline** after the first visit (service worker), installable as an app
 
 No VAT/tax maths, on purpose: receipt totals already include tax (EU law requires consumer prices to include VAT; US sales tax is added at the till), so adding it again would double-count.
@@ -22,7 +23,7 @@ No VAT/tax maths, on purpose: receipt totals already include tax (EU law require
 - **Greedy settle-up** (`src/lib/settle.ts`): the biggest debtor pays the biggest creditor until everyone is even. It takes at most *people − 1* transfers.
 - **URL state** (`src/lib/urlState.ts`), versioned (v1 to v3) so old links still open: JSON packed into short arrays, compressed with the browser's built-in `CompressionStream('deflate-raw')`, base64url-encoded. Decoding validates every index, amount, currency and split, and sanitises payment usernames, so a tampered link is rejected instead of crashing.
 - **Receipt parsing** (`src/lib/receipt.ts`): picks the largest amount on a "total" line in several languages (TOTAL, UKUPNO, SUMME…) and ignores subtotal, VAT, tip and change lines.
-- **Tests:** 54 unit tests (Vitest) and 10 end-to-end tests (Playwright) on a phone-sized browser, including scanning a real receipt photo. CI runs both on every push.
+- **Tests:** 58 unit tests (Vitest) and 15 end-to-end tests (Playwright) on a phone-sized browser, including scanning a real receipt photo. CI runs both on every push.
 
 ## Run
 ```bash

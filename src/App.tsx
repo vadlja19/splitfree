@@ -13,6 +13,7 @@ import {PersonSheet} from './components/PersonSheet';
 import {SettingsSheet} from './components/SettingsSheet';
 import {ShareSheet} from './components/ShareSheet';
 import {UpdateBanner} from './components/UpdateBanner';
+import {addRecent, loadRecent, saveRecent, type RecentGroup} from './lib/recent';
 
 let nextId = 0;
 const newId = (prefix = 'e') => `${prefix}${Date.now().toString(36)}${(nextId++).toString(36)}`;
@@ -29,6 +30,8 @@ export default function App() {
 	const [tab, setTab] = useState<'activity' | 'balances'>('activity');
 	const [sheet, setSheet] = useState<SheetState>(null);
 	const writing = useRef(false);
+	const [recent, setRecent] = useState<RecentGroup[]>(loadRecent);
+	const [undo, setUndo] = useState<{prev: AppState; message: 'roundStarted' | 'groupCleared'} | null>(null);
 
 	// Load the group from the link on first visit and whenever the hash changes by hand.
 	useEffect(() => {
@@ -109,6 +112,32 @@ export default function App() {
 			expenses: id ? s.expenses.map((x) => (x.id === id ? {...e, id} : x)) : [...s.expenses, {...e, id: newId()}],
 		}));
 		setSheet(null);
+	};
+
+	/** Saves the current group to Recent groups on this device (if it has anything in it). */
+	const remember = async (s: AppState) => {
+		if (s.people.length === 0 && s.expenses.length === 0) return;
+		const hash = await encodeState(s);
+		setRecent((list) => {
+			const next = addRecent(list, {hash, name: s.name, people: s.people.length, expenses: s.expenses.length, savedAt: Date.now()});
+			saveRecent(next);
+			return next;
+		});
+	};
+
+	const startOver = async (kind: 'round' | 'group') => {
+		const prev = state;
+		await remember(prev);
+		setState(kind === 'round' ? {...prev, expenses: [], payments: []} : emptyState(country.currency));
+		setTab('activity');
+		setSheet(null);
+		setUndo({prev, message: kind === 'round' ? 'roundStarted' : 'groupCleared'});
+	};
+
+	const openRecent = async (hash: string) => {
+		await remember(state);
+		setSheet(null);
+		location.hash = hash;
 	};
 
 	const markPaid = (tr: Transfer) => setState((s) => ({...s, payments: [...s.payments, {...tr, id: newId('p')}]}));
@@ -234,6 +263,19 @@ export default function App() {
 
 				<footer className="foot">{t('footer')}</footer>
 
+				{undo && (
+					<UndoToast
+						key={undo.message + undo.prev.expenses.length}
+						text={t(undo.message)}
+						action={t('undo')}
+						onUndo={() => {
+							setState(undo.prev);
+							setUndo(null);
+						}}
+						onDone={() => setUndo(null)}
+					/>
+				)}
+
 				{sheet?.kind === 'expense' && (
 					<ExpenseSheet
 						people={state.people}
@@ -277,6 +319,14 @@ export default function App() {
 						onBase={(code) => setState((s) => ({...s, base: code}))}
 						onRates={(r) => setState((s) => ({...s, rates: r}))}
 						onClose={closeSheet}
+						reset={{
+							hasGroup: state.people.length > 0 || state.expenses.length > 0,
+							hasExpenses: state.expenses.length > 0 || state.payments.length > 0,
+							recent,
+							onNewRound: () => void startOver('round'),
+							onNewGroup: () => void startOver('group'),
+							onOpen: (hash) => void openRecent(hash),
+						}}
 					/>
 				)}
 			</div>
@@ -319,5 +369,24 @@ function Onboarding({people, onAdd, onDemo}: {people: Person[]; onAdd: (n: strin
 				</button>
 			)}
 		</section>
+	);
+}
+
+/** Bottom toast with an Undo button that disappears after 8 seconds. */
+function UndoToast({text, action, onUndo, onDone}: {text: string; action: string; onUndo: () => void; onDone: () => void}) {
+	// Keep the latest callback without restarting the 8-second timer on every render.
+	const done = useRef(onDone);
+	done.current = onDone;
+	useEffect(() => {
+		const timer = setTimeout(() => done.current(), 8000);
+		return () => clearTimeout(timer);
+	}, []);
+	return (
+		<div className="toast" role="status" data-testid="undo-toast">
+			<span>{text}</span>
+			<button className="link-btn" onClick={onUndo}>
+				{action}
+			</button>
+		</div>
 	);
 }

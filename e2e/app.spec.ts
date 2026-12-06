@@ -156,3 +156,50 @@ test('stays quiet when the running version is the latest', async ({page}) => {
 	await page.waitForTimeout(5500);
 	await expect(page.getByTestId('update-banner')).toHaveCount(0);
 });
+
+test.describe('starting over', () => {
+	test.use({locale: 'en-IE'});
+
+	test('new round clears expenses but keeps the people', async ({page}) => {
+		await chooseCountry(page, 'Ireland');
+		await page.getByText('Or try an example trip').click();
+		await page.getByRole('button', {name: 'Settings'}).click();
+		await page.getByRole('button', {name: /New round/}).click();
+		await expect(page.getByRole('alertdialog')).toContainText('The people and group name stay');
+		await page.getByRole('alertdialog').getByRole('button', {name: 'New round'}).click();
+		await expect(page.getByTestId('undo-toast')).toContainText('New round started');
+		await expect(page.getByTestId('total')).toHaveText('€0.00');
+		await expect(page.locator('.summary-meta')).toContainText('4 people');
+	});
+
+	test('new group can be undone and reopened from recent groups', async ({page}) => {
+		await chooseCountry(page, 'Ireland');
+		await page.getByText('Or try an example trip').click();
+		await page.getByRole('button', {name: 'Settings'}).click();
+		await page.getByRole('button', {name: /New group/}).click();
+		await page.getByRole('alertdialog').getByRole('button', {name: 'New group'}).click();
+		await expect(page.getByText("Who's in?")).toBeVisible();
+
+		// Undo brings everything back
+		await page.getByTestId('undo-toast').getByRole('button', {name: 'Undo'}).click();
+		await expect(page.getByTestId('total')).toHaveText('€718.30');
+
+		// Reset again, let the toast go, then reopen it from Recent groups
+		await page.getByRole('button', {name: 'Settings'}).click();
+		await page.getByRole('button', {name: /New group/}).click();
+		await page.getByRole('alertdialog').getByRole('button', {name: 'New group'}).click();
+		await page.getByRole('button', {name: 'Settings'}).click();
+		await page.locator('.recent-item', {hasText: 'Hvar weekend'}).first().click();
+		await expect(page.getByTestId('total')).toHaveText('€718.30');
+	});
+
+	test('cancel leaves the group untouched', async ({page}) => {
+		await chooseCountry(page, 'Ireland');
+		await page.getByText('Or try an example trip').click();
+		await page.getByRole('button', {name: 'Settings'}).click();
+		await page.getByRole('button', {name: /New group/}).click();
+		await page.getByRole('alertdialog').getByRole('button', {name: 'Cancel'}).click();
+		await page.keyboard.press('Escape');
+		await expect(page.getByTestId('total')).toHaveText('€718.30');
+	});
+});

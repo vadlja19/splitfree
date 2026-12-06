@@ -107,6 +107,21 @@ const en = {
 	updateAvailable: 'New version available',
 	refresh: 'Refresh',
 	later: 'Later',
+	startOver: 'Start over',
+	newRound: 'New round',
+	newRoundShort: 'Clear expenses, keep people',
+	newRoundHint: 'Clears all expenses and payments. The people and group name stay.',
+	newGroup: 'New group',
+	newGroupShort: 'Start from scratch',
+	newGroupHint: 'Clears everything: people, expenses and payments.',
+	resetSafe: 'Friends\u2019 links aren\u2019t affected, and this group is saved under Recent groups.',
+	areYouSure: 'Are you sure?',
+	roundStarted: 'New round started',
+	groupCleared: 'Started a new group',
+	undo: 'Undo',
+	recentGroups: 'Recent groups',
+	recentHint: 'Saved on this device only.',
+	peopleExpenses: '{p} people · {e} expenses',
 };
 
 export type Strings = typeof en;
@@ -219,6 +234,21 @@ const hr: Strings = {
 	updateAvailable: 'Dostupna je nova verzija',
 	refresh: 'Osvježi',
 	later: 'Kasnije',
+	startOver: 'Kreni ispočetka',
+	newRound: 'Novi krug',
+	newRoundShort: 'Obriši troškove, zadrži osobe',
+	newRoundHint: 'Briše sve troškove i uplate. Osobe i naziv grupe ostaju.',
+	newGroup: 'Nova grupa',
+	newGroupShort: 'Kreni od nule',
+	newGroupHint: 'Briše sve: osobe, troškove i uplate.',
+	resetSafe: 'Poveznice prijatelja ostaju iste, a ova grupa se sprema pod Nedavne grupe.',
+	areYouSure: 'Jeste li sigurni?',
+	roundStarted: 'Započet je novi krug',
+	groupCleared: 'Započeta je nova grupa',
+	undo: 'Poništi',
+	recentGroups: 'Nedavne grupe',
+	recentHint: 'Spremljeno samo na ovom uređaju.',
+	peopleExpenses: '{p} osoba · {e} troškova',
 };
 
 export const STRINGS: Record<Lang, Strings> = {en, hr};
