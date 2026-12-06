@@ -1,5 +1,7 @@
 # SplitFree
 
+**Live:** https://splitfree-six.vercel.app
+
 Split trip and flatmate expenses for free. No daily limits, no accounts, no backend: the whole group lives in the link.
 
 ## Features
