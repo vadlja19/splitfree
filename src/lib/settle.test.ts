@@ -81,6 +81,65 @@ describe('payments (mark as paid)', () => {
 	});
 });
 
+describe('after settling up', () => {
+	// Ana (0), Marko (1), Luka (2). Ana pays €90 dinner for all three: Marko and Luka owe €30 each.
+	const dinner = exp(9000, 0, [0, 1, 2]);
+	const settled = [
+		{id: 'p0', from: 1, to: 0, amount: 3000},
+		{id: 'p1', from: 2, to: 0, amount: 3000},
+	];
+
+	it('an expense added after a full settlement only creates the new debt', () => {
+		expect(netBalances(3, [dinner], settled)).toEqual([0, 0, 0]);
+		// Next day Luka pays €20 for coffee shared with Marko.
+		const coffee = exp(2000, 2, [1, 2]);
+		const balances = netBalances(3, [dinner, coffee], settled);
+		expect(balances).toEqual([0, -1000, 1000]);
+		expect(settleUp(balances)).toEqual([{from: 1, to: 2, amount: 1000}]);
+	});
+
+	it('a partial payment reduces the debt without erasing it', () => {
+		const balances = netBalances(3, [dinner], [{id: 'p0', from: 1, to: 0, amount: 1000}]);
+		expect(balances).toEqual([5000, -2000, -3000]);
+		expect(sum(balances)).toBe(0);
+	});
+
+	it('payments offset balances but leave the expense history untouched', () => {
+		const expenses = [dinner];
+		netBalances(3, expenses, settled);
+		expect(expenses).toEqual([dinner]);
+		// The raw IOUs still show who owed whom for the dinner.
+		expect(rawDebts(expenses)).toEqual([
+			{from: 1, to: 0, amount: 3000},
+			{from: 2, to: 0, amount: 3000},
+		]);
+	});
+
+	it('undoing a payment restores the previous balances', () => {
+		const before = netBalances(3, [dinner]);
+		const undone = settled.filter((p) => p.id !== 'p1');
+		expect(netBalances(3, [dinner], undone)).toEqual([3000, 0, -3000]);
+		expect(netBalances(3, [dinner], [])).toEqual(before);
+	});
+
+	it('overpaying flips the direction instead of losing money', () => {
+		const balances = netBalances(3, [dinner], [{id: 'p0', from: 1, to: 0, amount: 4000}]);
+		// Marko paid €40 on a €30 debt: Ana is owed €20 (by Luka), Marko is owed €10 back.
+		expect(balances).toEqual([2000, 1000, -3000]);
+		expect(settleUp(balances)).toEqual([
+			{from: 2, to: 0, amount: 2000},
+			{from: 2, to: 1, amount: 1000},
+		]);
+	});
+
+	it('cent remainders never drift: €100 split three ways, then settled', () => {
+		const e = exp(10000, 0, [0, 1, 2]);
+		expect(shares(e)).toEqual([3334, 3333, 3333]);
+		const payments = settleUp(netBalances(3, [e])).map((t, i) => ({id: `p${i}`, ...t}));
+		expect(netBalances(3, [e], payments)).toEqual([0, 0, 0]);
+	});
+});
+
 describe('settleUp', () => {
 	it('returns no transfers when everyone is even', () => {
 		expect(settleUp([0, 0, 0])).toEqual([]);
