@@ -134,3 +134,25 @@ test('scans a real receipt photo on the device', async ({page}) => {
 	await expect(page.getByLabel('Amount')).toHaveValue('37.00');
 	await expect(page.getByLabel('What for?')).toHaveValue('KONOBA BURA');
 });
+
+test('shows a refresh banner when a newer version is deployed', async ({page}) => {
+	// Pretend a new deploy went live while the app was open.
+	await page.route('**/version.json*', (route) =>
+		route.fulfill({json: {version: 'newer01', notes: {en: 'Scan receipts from your camera or your photo gallery.'}}}),
+	);
+	await chooseCountry(page, 'Ireland');
+	await page.getByText('Or try an example trip').click();
+	const banner = page.getByTestId('update-banner');
+	await expect(banner).toBeVisible({timeout: 10_000});
+	await expect(banner).toContainText('New version available');
+	await expect(banner).toContainText('photo gallery');
+	await banner.getByRole('button', {name: 'Later'}).click();
+	await expect(banner).toHaveCount(0);
+});
+
+test('stays quiet when the running version is the latest', async ({page}) => {
+	await chooseCountry(page, 'Ireland');
+	await page.getByText('Or try an example trip').click();
+	await page.waitForTimeout(5500);
+	await expect(page.getByTestId('update-banner')).toHaveCount(0);
+});

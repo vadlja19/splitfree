@@ -12,6 +12,7 @@ import {ExpenseSheet} from './components/ExpenseSheet';
 import {PersonSheet} from './components/PersonSheet';
 import {SettingsSheet} from './components/SettingsSheet';
 import {ShareSheet} from './components/ShareSheet';
+import {UpdateBanner} from './components/UpdateBanner';
 
 let nextId = 0;
 const newId = (prefix = 'e') => `${prefix}${Date.now().toString(36)}${(nextId++).toString(36)}`;
@@ -164,6 +165,8 @@ export default function App() {
 						</button>
 					</div>
 				</header>
+
+				<UpdateBanner />
 
 				{linkError && <p className="error">{t('brokenLink')}</p>}
 

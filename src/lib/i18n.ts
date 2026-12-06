@@ -104,6 +104,9 @@ const en = {
 	inBase: '≈ {x}',
 	expenseDefault: 'Expense',
 	exampleTrip: 'Example trip',
+	updateAvailable: 'New version available',
+	refresh: 'Refresh',
+	later: 'Later',
 };
 
 export type Strings = typeof en;
@@ -213,6 +216,9 @@ const hr: Strings = {
 	inBase: '≈ {x}',
 	expenseDefault: 'Trošak',
 	exampleTrip: 'Primjer putovanja',
+	updateAvailable: 'Dostupna je nova verzija',
+	refresh: 'Osvježi',
+	later: 'Kasnije',
 };
 
 export const STRINGS: Record<Lang, Strings> = {en, hr};

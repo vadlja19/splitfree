@@ -1,6 +1,6 @@
 // Network-first for pages (always fresh when online), cache-first for hashed assets.
 // The group data lives in the URL hash, so it never needs the network at all.
-const CACHE = 'splitfree-v4';
+const CACHE = 'splitfree-v5';
 
 self.addEventListener('install', (event) => {
 	event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/apple-touch-icon.png'])));
@@ -16,7 +16,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
 	const req = event.request;
-	if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+	const url = new URL(req.url);
+	if (req.method !== 'GET' || url.origin !== location.origin) return;
+	// Always ask the network for the version file, so update checks see new deploys.
+	if (url.pathname === '/version.json') return;
 
 	if (req.mode === 'navigate') {
 		event.respondWith(

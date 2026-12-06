@@ -34,6 +34,12 @@ npm run build      # production build in dist/
 ```
 Deploys as a static site with no server config.
 
+## Shipping an update
+1. Write a one-line "what's new" in both languages in `release-notes.json`.
+2. Push to `main`. Vercel deploys automatically.
+
+Every build publishes `/version.json` with its version (the Git commit) and those notes. Open copies of the app check it on start, when brought back to the foreground and every 30 minutes, and show a **New version available · Refresh** banner. Old share links keep working across versions.
+
 ## Limits
 - A link is a snapshot, not live sync: after changes, share the new link.
 - The group currency can only be changed before the first expense.
