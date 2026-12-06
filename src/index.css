@@ -332,3 +332,144 @@ ul {
 	font-size: 12px;
 	margin-top: 8px;
 }
+
+/* ---------- v2: uneven splits, edit, paid, copy, QR ---------- */
+.grow {
+	flex: 1;
+}
+.split-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 8px;
+	margin-top: 2px;
+}
+.seg {
+	display: inline-flex;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	overflow: hidden;
+	background: var(--bg);
+}
+.seg button {
+	border: none;
+	border-radius: 0;
+	background: none;
+	padding: 6px 11px;
+	font-size: 13px;
+	color: var(--muted);
+}
+.seg button.on {
+	background: color-mix(in srgb, var(--emerald) 16%, transparent);
+	color: var(--emerald);
+}
+.split-values {
+	display: grid;
+	gap: 6px;
+	padding: 10px;
+	border-radius: 12px;
+	background: var(--bg);
+	border: 1px solid var(--border);
+}
+.split-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	font-weight: 600;
+	font-size: 15px;
+}
+.split-row input {
+	flex: 0 0 110px;
+	padding: 8px 12px;
+	text-align: right;
+	font-size: 16px;
+}
+.hint {
+	font-size: 13px;
+	color: var(--amber);
+	text-align: right;
+}
+.hint.ok {
+	color: var(--emerald);
+}
+.card.editing {
+	border-color: color-mix(in srgb, var(--amber) 55%, var(--border));
+}
+.transfers .paid {
+	padding: 6px 10px;
+	font-size: 13px;
+	border-radius: 999px;
+	color: var(--emerald);
+	background: none;
+	border-color: color-mix(in srgb, var(--emerald) 50%, var(--border));
+}
+.transfers .amt {
+	margin-right: 4px;
+}
+.small-btn {
+	padding: 9px 12px;
+	font-size: 14px;
+}
+.row-main {
+	all: unset;
+	cursor: pointer;
+	display: block;
+	min-width: 0;
+}
+.row-main:focus-visible {
+	outline: 2px solid var(--emerald);
+	outline-offset: 4px;
+	border-radius: 6px;
+}
+.expenses li.is-editing .desc {
+	color: var(--amber);
+}
+.tip {
+	margin: 0;
+	text-align: center;
+}
+.sharebar-inner {
+	display: flex;
+	gap: 8px;
+	width: 100%;
+	max-width: 488px;
+}
+.sharebar-inner .share {
+	flex: 1;
+}
+.qr-btn {
+	flex: none;
+	width: 54px;
+	display: grid;
+	place-items: center;
+	padding: 0;
+	background: var(--surface);
+}
+.modal {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, 0.7);
+	display: grid;
+	place-items: center;
+	padding: 24px;
+	z-index: 10;
+	animation: pop 0.2s ease-out both;
+}
+.modal-card {
+	width: min(340px, 100%);
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 20px;
+	padding: 18px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	text-align: center;
+}
+.qr svg {
+	width: 100%;
+	height: auto;
+	border-radius: 12px;
+	display: block;
+}

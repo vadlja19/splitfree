@@ -1,40 +1,73 @@
-import type {Expense} from './settle';
+import {validateSplit, type Expense, type Payment, type SplitSpec} from './settle';
 
 /**
  * The whole app state lives in the URL hash, so sharing a link shares the group.
  * No backend, no accounts. The JSON is packed into short arrays, compressed with
  * the browser's built-in deflate (CompressionStream), and base64url-encoded.
  * The hash never reaches a server, so the data stays between the people with the link.
+ *
+ * Format versions: v1 (equal splits only) links still open; new links are v2.
  */
-export type AppState = {people: string[]; expenses: Expense[]};
+export type AppState = {people: string[]; expenses: Expense[]; payments: Payment[]};
 
-type Packed = {v: 1; p: string[]; e: [string, number, number, number[]][]};
+type PackedSplit = ['s' | 'p' | 'x', number[]];
+type PackedExpense = [string, number, number, number[]] | [string, number, number, number[], PackedSplit];
+type Packed = {v: 1 | 2; p: string[]; e: PackedExpense[]; y?: [number, number, number][]};
 
 const PREFIX = 's=';
+const KIND_CODE = {shares: 's', percent: 'p', exact: 'x'} as const;
+const CODE_KIND = {s: 'shares', p: 'percent', x: 'exact'} as const;
 
 function pack(state: AppState): Packed {
-	return {v: 1, p: state.people, e: state.expenses.map((x) => [x.description, x.amount, x.paidBy, x.splitAmong])};
+	return {
+		v: 2,
+		p: state.people,
+		e: state.expenses.map((x): PackedExpense => {
+			const base: [string, number, number, number[]] = [x.description, x.amount, x.paidBy, x.splitAmong];
+			if (!x.split || x.split.kind === 'equal') return base;
+			return [...base, [KIND_CODE[x.split.kind], x.split.values]];
+		}),
+		...(state.payments.length ? {y: state.payments.map((p) => [p.from, p.to, p.amount] as [number, number, number])} : {}),
+	};
 }
 
 function unpack(data: Packed): AppState {
-	if (data?.v !== 1 || !Array.isArray(data.p) || !Array.isArray(data.e)) throw new Error('Unsupported link format');
+	if ((data?.v !== 1 && data?.v !== 2) || !Array.isArray(data.p) || !Array.isArray(data.e)) {
+		throw new Error('Unsupported link format');
+	}
 	const n = data.p.length;
 	const validIndex = (i: unknown) => Number.isInteger(i) && (i as number) >= 0 && (i as number) < n;
-	const expenses = data.e.map(([description, amount, paidBy, splitAmong], idx) => {
+	const validAmount = (a: unknown) => Number.isSafeInteger(a) && (a as number) > 0;
+
+	const expenses = data.e.map(([description, amount, paidBy, splitAmong, packedSplit], idx): Expense => {
 		if (
 			typeof description !== 'string' ||
-			!Number.isSafeInteger(amount) ||
-			amount <= 0 ||
+			!validAmount(amount) ||
 			!validIndex(paidBy) ||
 			!Array.isArray(splitAmong) ||
 			splitAmong.length === 0 ||
-			!splitAmong.every(validIndex)
+			!splitAmong.every(validIndex) ||
+			new Set(splitAmong).size !== splitAmong.length
 		) {
 			throw new Error('Corrupted link');
 		}
-		return {id: `e${idx}`, description, amount, paidBy, splitAmong};
+		let split: SplitSpec | undefined;
+		if (packedSplit !== undefined) {
+			const [code, values] = packedSplit;
+			const kind = CODE_KIND[code as keyof typeof CODE_KIND];
+			if (!kind || !Array.isArray(values)) throw new Error('Corrupted link');
+			split = {kind, values} as SplitSpec;
+			if (validateSplit(amount, splitAmong, split)) throw new Error('Corrupted link');
+		}
+		return {id: `e${idx}`, description, amount, paidBy, splitAmong, ...(split ? {split} : {})};
 	});
-	return {people: data.p.map(String), expenses};
+
+	const payments = (data.y ?? []).map(([from, to, amount], idx): Payment => {
+		if (!validIndex(from) || !validIndex(to) || from === to || !validAmount(amount)) throw new Error('Corrupted link');
+		return {id: `p${idx}`, from, to, amount};
+	});
+
+	return {people: data.p.map(String), expenses, payments};
 }
 
 const toBase64Url = (bytes: Uint8Array) =>
