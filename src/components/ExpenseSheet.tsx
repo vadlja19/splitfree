@@ -156,7 +156,7 @@ export function ExpenseSheet({people, rates, initial, onSave, onDelete, onClose}
 	return (
 		<Sheet title={initial ? t('editExpense') : t('addExpense')} onClose={onClose}>
 			<form className="form" onSubmit={submit} aria-label={initial ? t('editExpense') : t('addExpense')}>
-				<input ref={fileRef} type="file" accept="image/*" capture="environment" hidden data-testid="receipt-input" onChange={(e) => onFile(e.target.files?.[0])} />
+				<input ref={fileRef} type="file" accept="image/*" hidden data-testid="receipt-input" onChange={(e) => onFile(e.target.files?.[0])} />
 				<button type="button" className="scan-btn" onClick={() => fileRef.current?.click()} disabled={scan.state === 'busy'}>
 					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
 						<path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2" />
