@@ -1,11 +1,12 @@
-import type {AppState} from './urlState';
+import type {Expense} from './settle';
 
 /** A weekend-trip example: 4 people, 10 expenses, 10 raw IOUs that settle in 3 payments. */
 export const DEMO_PEOPLE = ['Ana', 'Marko', 'Luka', 'Ivana'];
+export const DEMO_NAME = {en: 'Hvar weekend', hr: 'Vikend na Hvaru'};
 
 const ALL = [0, 1, 2, 3];
 
-export const DEMO_EXPENSES: Omit<AppState['expenses'][number], 'id'>[] = [
+export const DEMO_EXPENSES: Omit<Expense, 'id'>[] = [
 	{description: 'Apartment', amount: 32000, paidBy: 0, splitAmong: ALL},
 	{description: 'Groceries', amount: 6480, paidBy: 1, splitAmong: ALL},
 	{description: 'Fuel', amount: 5840, paidBy: 2, splitAmong: ALL},

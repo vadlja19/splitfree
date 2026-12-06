@@ -1,6 +1,6 @@
 // Network-first for pages (always fresh when online), cache-first for hashed assets.
 // The group data lives in the URL hash, so it never needs the network at all.
-const CACHE = 'splitfree-v1';
+const CACHE = 'splitfree-v3';
 
 self.addEventListener('install', (event) => {
 	event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/manifest.webmanifest', '/favicon.svg'])));
